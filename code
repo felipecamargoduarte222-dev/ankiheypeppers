@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HeyPeppers – Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────── */
+:root {
+  --bg:          #0D1B2A;
+  --surface:     #132030;
+  --card-bg:     #F5F3EE;
+  --card-back:   #1A2E42;
+  --lime:        #C8F135;
+  --coral:       #FF6B6B;
+  --amber:       #F9A826;
+  --teal:        #4ECDC4;
+  --text-dark:   #0D1B2A;
+  --text-light:  #F5F3EE;
+  --text-muted:  #8BA3B8;
+  --radius:      18px;
+  --radius-sm:   10px;
+  --shadow:      0 8px 32px rgba(0,0,0,.35);
+}
+
+/* ─── RESET ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text-light);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+/* ─── HEADER ─────────────────────────────────────────────── */
+header {
+  width: 100%;
+  max-width: 480px;
+  padding: 20px 24px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.logo-pepper { font-size: 1.4rem; }
+.logo-text span { color: var(--lime); }
+.module-badge {
+  background: var(--surface);
+  border: 1px solid rgba(200,241,53,.2);
+  color: var(--lime);
+  font-size: .75rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 99px;
+  letter-spacing: .3px;
+}
+
+/* ─── PROGRESS SECTION ───────────────────────────────────── */
+.progress-section {
+  width: 100%;
+  max-width: 480px;
+  padding: 0 24px 16px;
+}
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.progress-label {
+  font-size: .8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.progress-count {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--lime);
+}
+.progress-bar-track {
+  height: 6px;
+  background: var(--surface);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--lime), #a8d820);
+  border-radius: 99px;
+  transition: width .5s cubic-bezier(.4,0,.2,1);
+  width: 0%;
+}
+
+/* ─── MAIN CONTENT AREA ──────────────────────────────────── */
+main {
+  width: 100%;
+  max-width: 480px;
+  padding: 0 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+/* ─── CARD ───────────────────────────────────────────────── */
+.card-scene {
+  width: 100%;
+  perspective: 1000px;
+}
+.card-wrapper {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform .55s cubic-bezier(.4,0,.2,1);
+  cursor: pointer;
+}
+.card-wrapper.flipped { transform: rotateY(180deg); }
+
+.card-face {
+  width: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  box-shadow: var(--shadow);
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+}
+.card-front {
+  background: var(--card-bg);
+  color: var(--text-dark);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.card-back {
+  background: var(--card-back);
+  color: var(--text-light);
+  position: absolute;
+  top: 0; left: 0;
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+}
+
+.card-tag {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  align-self: flex-start;
+}
+.card-front .card-tag {
+  position: absolute;
+  top: 20px;
+  left: 28px;
+}
+.card-word {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-hint {
+  margin-top: 16px;
+  font-size: .8rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-answer-label {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-bottom: 8px;
+  margin-top: 8px;
+}
+.card-answer {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.5px;
+  margin-bottom: 20px;
+}
+.card-divider {
+  height: 1px;
+  background: rgba(255,255,255,.1);
+  margin: 4px 0 16px;
+}
+.card-example-label {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.card-example {
+  font-size: .95rem;
+  line-height: 1.55;
+  color: rgba(245,243,238,.75);
+  font-style: italic;
+}
+.card-example em {
+  color: var(--lime);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ─── REVEAL BUTTON ──────────────────────────────────────── */
+.btn-reveal {
+  width: 100%;
+  background: var(--lime);
+  color: var(--text-dark);
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  cursor: pointer;
+  letter-spacing: -.3px;
+  transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 4px 16px rgba(200,241,53,.25);
+}
+.btn-reveal:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(200,241,53,.4); }
+.btn-reveal:active { transform: translateY(0); }
+
+/* ─── RATING BUTTONS ─────────────────────────────────────── */
+.rating-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+.btn-rate {
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 14px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform .15s, filter .15s;
+}
+.btn-rate:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn-rate:active { transform: translateY(0); }
+.btn-rate .emoji { font-size: 1.5rem; }
+.btn-rate .label { font-size: .75rem; letter-spacing: .2px; }
+.btn-rate .days { font-size: .7rem; opacity: .7; }
+
+.btn-wrong  { background: rgba(255,107,107,.15); color: var(--coral);  border: 1px solid rgba(255,107,107,.3); }
+.btn-hard   { background: rgba(249,168,38,.15);  color: var(--amber);  border: 1px solid rgba(249,168,38,.3); }
+.btn-medium { background: rgba(78,205,196,.15);  color: var(--teal);   border: 1px solid rgba(78,205,196,.3); }
+.btn-easy   { background: rgba(200,241,53,.15);  color: var(--lime);   border: 1px solid rgba(200,241,53,.3); }
+
+/* ─── DONE SCREEN ────────────────────────────────────────── */
+.done-screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  padding: 20px 0 40px;
+  width: 100%;
+}
+.done-screen.visible { display: flex; }
+
+.done-trophy {
+  font-size: 4rem;
+  animation: bounce .6s ease;
+}
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  40%      { transform: translateY(-16px); }
+  70%      { transform: translateY(-8px); }
+}
+.done-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+.done-title span { color: var(--lime); }
+.done-subtitle {
+  font-size: .95rem;
+  color: var(--text-muted);
+  max-width: 280px;
+  line-height: 1.5;
+}
+.done-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+.stat-chip {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.stat-emoji { font-size: 1.4rem; }
+.stat-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.stat-label { font-size: .7rem; color: var(--text-muted); letter-spacing: .3px; }
+
+.btn-restart {
+  width: 100%;
+  background: var(--lime);
+  color: var(--text-dark);
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  cursor: pointer;
+  letter-spacing: -.3px;
+  transition: transform .15s;
+}
+.btn-restart:hover { transform: translateY(-2px); }
+
+/* ─── EMPTY STATE ────────────────────────────────────────── */
+.empty-screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 40px 0;
+}
+.empty-screen.visible { display: flex; }
+.empty-icon { font-size: 3.5rem; }
+.empty-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+.empty-title span { color: var(--lime); }
+.empty-desc { font-size: .9rem; color: var(--text-muted); line-height: 1.5; max-width: 280px; }
+
+/* ─── FOOTER ─────────────────────────────────────────────── */
+footer {
+  width: 100%;
+  max-width: 480px;
+  padding: 16px 24px 28px;
+  text-align: center;
+}
+.footer-text { font-size: .72rem; color: rgba(139,163,184,.5); letter-spacing: .3px; }
+
+/* ─── HIDDEN ─────────────────────────────────────────────── */
+.hidden { display: none !important; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media (min-width: 520px) {
+  .card-word { font-size: 2.4rem; }
+  .card-answer { font-size: 2rem; }
+  .done-title { font-size: 2.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-wrapper, .btn-reveal, .btn-rate, .btn-restart { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ──────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <span class="logo-pepper">🌶️</span>
+    <div class="logo-text">Hey<span>Peppers</span></div>
+  </div>
+  <div id="moduleBadge" class="module-badge">Módulo 1</div>
+</header>
+
+<!-- ─── PROGRESS ────────────────────────────────────────────────── -->
+<div class="progress-section">
+  <div class="progress-meta">
+    <span class="progress-label" id="progressLabel">Cards de hoje</span>
+    <span class="progress-count" id="progressCount">0 / 0</span>
+  </div>
+  <div class="progress-bar-track">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<!-- ─── MAIN ─────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Study Area -->
+  <div id="studyArea" style="width:100%;display:flex;flex-direction:column;gap:20px;align-items:center;">
+    <div class="card-scene">
+      <div class="card-wrapper" id="cardWrapper">
+        <!-- FRONT -->
+        <div class="card-face card-front" id="cardFront">
+          <span class="card-tag" id="cardModuleTag">Módulo 1</span>
+          <div class="card-word" id="cardFrontText">—</div>
+          <div class="card-hint">
+            <span>👆</span>
+            <span>Toque para revelar</span>
+          </div>
+        </div>
+        <!-- BACK -->
+        <div class="card-face card-back" id="cardBack">
+          <div class="card-answer-label">RESPOSTA</div>
+          <div class="card-answer" id="cardAnswer">—</div>
+          <div class="card-divider"></div>
+          <div class="card-example-label">EXEMPLO</div>
+          <div class="card-example" id="cardExample">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reveal button (shown before flip) -->
+    <button class="btn-reveal" id="btnReveal" onclick="App.revealCard()">
+      Mostrar resposta
+    </button>
+
+    <!-- Rating buttons (shown after flip) -->
+    <div class="rating-grid hidden" id="ratingGrid">
+      <button class="btn-rate btn-wrong"  onclick="App.rate('wrong')">
+        <span class="emoji">❌</span>
+        <span class="label">Errado</span>
+        <span class="days">Rever hoje</span>
+      </button>
+      <button class="btn-rate btn-hard"   onclick="App.rate('hard')">
+        <span class="emoji">😓</span>
+        <span class="label">Difícil</span>
+        <span class="days">+1 dia</span>
+      </button>
+      <button class="btn-rate btn-medium" onclick="App.rate('medium')">
+        <span class="emoji">😐</span>
+        <span class="label">Médio</span>
+        <span class="days">+3 dias</span>
+      </button>
+      <button class="btn-rate btn-easy"   onclick="App.rate('easy')">
+        <span class="emoji">😄</span>
+        <span class="label">Fácil</span>
+        <span class="days">+7–14 dias</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Done Screen -->
+  <div class="done-screen" id="doneScreen">
+    <div class="done-trophy">🏆</div>
+    <div class="done-title">Sessão<br /><span>concluída!</span></div>
+    <p class="done-subtitle">Você terminou todos os cards de hoje. Continue assim!</p>
+    <div class="done-stats" id="doneStats"></div>
+    <button class="btn-restart" onclick="App.restart()">🔄 Ver resumo e reiniciar</button>
+  </div>
+
+  <!-- Empty Screen -->
+  <div class="empty-screen" id="emptyScreen">
+    <div class="empty-icon">🎉</div>
+    <div class="empty-title">Tudo em <span>dia!</span></div>
+    <p class="empty-desc">Nenhum card para revisar hoje. Volte amanhã para continuar aprendendo.</p>
+  </div>
+
+</main>
+
+<!-- ─── FOOTER ───────────────────────────────────────────────────── -->
+<footer>
+  <p class="footer-text">🌶️ HeyPeppers · Repetição Espaçada</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   HEYPEPPERS FLASHCARD SYSTEM
+   Sections:
+     1. DATA        – card definitions per module
+     2. SCHEDULER   – spaced repetition logic
+     3. STORAGE     – localStorage persistence
+     4. DECK        – daily deck assembly
+     5. UI          – rendering & DOM interactions
+     6. APP         – main controller
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── 1. DATA ──────────────────────────────────────────────────── */
+const CardData = (() => {
+
+  const INITIAL_CARDS = [
+
+    // ═══════════════════════════════════════════════════════
+    // MODULE 1 – Greetings, Introductions & Social Basics
+    // ═══════════════════════════════════════════════════════
+    {
+      id: 'm1_001', module: 1,
+      front: 'Como se diz "tudo bem?" em inglês (informal)?',
+      back: "How's it going? / How are you doing?",
+      example: '"Hey Tom! <em>How\'s it going?</em>" — "Pretty good, thanks!"'
+    },
+    {
+      id: 'm1_002', module: 1,
+      front: 'O que significa "Nice to meet you"?',
+      back: 'Prazer em te conhecer',
+      example: '"I\'m Ana. <em>Nice to meet you!</em>" — "Likewise!"'
+    },
+    {
+      id: 'm1_003', module: 1,
+      front: 'Como se diz "até logo" de forma casual?',
+      back: 'See you later / Take care / Catch you later',
+      example: '"Gotta run! <em>Catch you later!</em>"'
+    },
+    {
+      id: 'm1_004', module: 1,
+      front: 'O que significa "Long time no see"?',
+      back: 'Quanto tempo! / Faz tempo que não te via',
+      example: '"<em>Long time no see!</em> How have you been?"'
+    },
+    {
+      id: 'm1_005', module: 1,
+      front: 'Como perguntar o nome de alguém?',
+      back: "What's your name? / What do I call you?",
+      example: '"Hi! <em>What\'s your name?</em>" — "I\'m Pedro."'
+    },
+    {
+      id: 'm1_006', module: 1,
+      front: 'Como responder "how are you?" de forma positiva?',
+      back: "I'm doing great! / Pretty good! / Can't complain!",
+      example: '"How are you?" — "<em>Can\'t complain!</em> You?"'
+    },
+    {
+      id: 'm1_007', module: 1,
+      front: 'Como apresentar alguém a outra pessoa?',
+      back: 'This is… / I\'d like you to meet…',
+      example: '"<em>This is</em> my friend Lucas."'
+    },
+    {
+      id: 'm1_008', module: 1,
+      front: 'O que significa "Pleased to meet you"?',
+      back: 'Prazer em conhecê-lo/la (mais formal)',
+      example: '"<em>Pleased to meet you</em>, Dr. Smith."'
+    },
+    {
+      id: 'm1_009', module: 1,
+      front: 'Como perguntar de onde a pessoa é?',
+      back: 'Where are you from? / Where do you come from?',
+      example: '"<em>Where are you from?</em>" — "I\'m from Brazil."'
+    },
+    {
+      id: 'm1_010', module: 1,
+      front: 'Como dizer que você é do Brasil?',
+      back: "I'm from Brazil. / I'm Brazilian.",
+      example: '"<em>I\'m from Brazil</em>, from São Paulo actually."'
+    },
+    {
+      id: 'm1_011', module: 1,
+      front: 'O que significa "What do you do?"',
+      back: 'Qual é a sua profissão? / O que você faz?',
+      example: '"<em>What do you do?</em>" — "I\'m a teacher."'
+    },
+    {
+      id: 'm1_012', module: 1,
+      front: 'Como dizer "muito prazer" ao se despedir?',
+      back: 'It was great meeting you! / Great to meet you!',
+      example: '"<em>It was great meeting you!</em> Hope to see you again."'
+    },
+    {
+      id: 'm1_013', module: 1,
+      front: 'Como se diz "bom dia" em inglês?',
+      back: 'Good morning!',
+      example: '"<em>Good morning!</em> Ready for the day?"'
+    },
+    {
+      id: 'm1_014', module: 1,
+      front: 'Como se diz "boa noite" ao chegar a algum lugar?',
+      back: 'Good evening!',
+      example: '"<em>Good evening!</em> Welcome to the restaurant."'
+    },
+    {
+      id: 'm1_015', module: 1,
+      front: 'Como se diz "boa noite" ao ir dormir?',
+      back: 'Good night! / Sleep well!',
+      example: '"<em>Good night!</em> See you tomorrow."'
+    },
+    {
+      id: 'm1_016', module: 1,
+      front: 'O que significa "What\'s up?"',
+      back: 'E aí? / O que há de novo?',
+      example: '"<em>What\'s up?</em>" — "Not much, just chilling."'
+    },
+    {
+      id: 'm1_017', module: 1,
+      front: 'Como agradecer de forma casual?',
+      back: 'Thanks! / Thanks a lot! / Cheers!',
+      example: '"Here\'s your coffee." — "<em>Thanks a lot!</em>"'
+    },
+    {
+      id: 'm1_018', module: 1,
+      front: 'Como responder a um agradecimento?',
+      back: 'No problem! / Sure! / Of course! / Anytime!',
+      example: '"Thank you!" — "<em>No problem!</em>"'
+    },
+    {
+      id: 'm1_019', module: 1,
+      front: 'Como pedir desculpas levemente?',
+      back: 'Sorry! / My bad! / Oops!',
+      example: '"I forgot your coffee." — "<em>My bad!</em>"'
+    },
+    {
+      id: 'm1_020', module: 1,
+      front: 'Como pedir desculpas formalmente?',
+      back: "I'm sorry. / I apologize. / I beg your pardon.",
+      example: '"<em>I apologize</em> for the delay."'
+    },
+    {
+      id: 'm1_021', module: 1,
+      front: 'O que significa "Excuse me"?',
+      back: 'Com licença / Me desculpe (para interromper)',
+      example: '"<em>Excuse me</em>, do you know where the station is?"'
+    },
+    {
+      id: 'm1_022', module: 1,
+      front: 'Como dizer que não entendeu algo?',
+      back: "Sorry, I didn't catch that. / Could you repeat that?",
+      example: '"<em>Sorry, I didn\'t catch that.</em> Could you say it again?"'
+    },
+    {
+      id: 'm1_023', module: 1,
+      front: 'Como dizer que fala um pouco de inglês?',
+      back: 'I speak a little English. / My English is still basic.',
+      example: '"<em>I speak a little English</em>, but I\'m learning!"'
+    },
+    {
+      id: 'm1_024', module: 1,
+      front: 'Como perguntar se a pessoa fala português?',
+      back: 'Do you speak Portuguese?',
+      example: '"<em>Do you speak Portuguese?</em>" — "No, sorry."'
+    },
+    {
+      id: 'm1_025', module: 1,
+      front: 'O que significa "Take care"?',
+      back: 'Cuide-se / Até logo',
+      example: '"Bye! <em>Take care!</em>" — "You too!"'
+    },
+
+    // ═══════════════════════════════════════════════════════
+    // MODULE 2 – Essential Verbs & Everyday Actions
+    // ═══════════════════════════════════════════════════════
+    {
+      id: 'm2_001', module: 2,
+      front: 'Como se diz "trabalhar"?',
+      back: 'to work',
+      example: '"I <em>work</em> from home on Fridays."'
+    },
+    {
+      id: 'm2_002', module: 2,
+      front: 'Como se diz "preciso fazer algo"?',
+      back: 'I need to + verb',
+      example: '"<em>I need to</em> study tonight."'
+    },
+    {
+      id: 'm2_003', module: 2,
+      front: 'O que significa "to get" no contexto de movimento?',
+      back: 'to get = chegar / conseguir / pegar',
+      example: '"I <em>get</em> home around 6pm every day."'
+    },
+    {
+      id: 'm2_004', module: 2,
+      front: 'Como dizer "eu costumo fazer algo"?',
+      back: 'I usually + verb',
+      example: '"<em>I usually</em> have coffee before work."'
+    },
+    {
+      id: 'm2_005', module: 2,
+      front: 'Qual a diferença entre "make" e "do"?',
+      back: 'make = criar/produzir | do = executar/realizar',
+      example: '"<em>Make</em> dinner. <em>Do</em> the dishes."'
+    },
+    {
+      id: 'm2_006', module: 2,
+      front: 'Como dizer "quero fazer algo"?',
+      back: 'I want to + verb',
+      example: '"<em>I want to</em> learn English this year."'
+    },
+    {
+      id: 'm2_007', module: 2,
+      front: 'Como dizer "gosto de fazer algo"?',
+      back: 'I like / I enjoy / I love + verb-ing',
+      example: '"<em>I enjoy</em> cooking on weekends."'
+    },
+    {
+      id: 'm2_008', module: 2,
+      front: 'Como dizer "não gosto de algo"?',
+      back: "I don't like / I dislike / I can't stand + noun/verb-ing",
+      example: '"<em>I can\'t stand</em> waking up early."'
+    },
+    {
+      id: 'm2_009', module: 2,
+      front: 'Como conjugar "go" no presente contínuo?',
+      back: "I'm going / She's going / They're going",
+      example: '"<em>I\'m going</em> to the gym after work."'
+    },
+    {
+      id: 'm2_010', module: 2,
+      front: 'Como se diz "tenho que fazer algo" (obrigação)?',
+      back: 'I have to / I\'ve got to / I must + verb',
+      example: '"<em>I have to</em> finish this report today."'
+    },
+    {
+      id: 'm2_011', module: 2,
+      front: 'Como dizer "posso fazer algo?" (pedir permissão)?',
+      back: 'Can I…? / May I…? / Is it okay if I…?',
+      example: '"<em>Can I</em> use your phone for a second?"'
+    },
+    {
+      id: 'm2_012', module: 2,
+      front: 'Como oferecer ajuda em inglês?',
+      back: 'Can I help you? / Do you need a hand? / Need any help?',
+      example: '"<em>Do you need a hand</em> with those bags?"'
+    },
+    {
+      id: 'm2_013', module: 2,
+      front: 'Como se diz "lembrar de algo"?',
+      back: 'to remember / to remind (remind = lembrar alguém)',
+      example: '"<em>Remind</em> me to call her later."'
+    },
+    {
+      id: 'm2_014', module: 2,
+      front: 'Como se diz "esquecer de algo"?',
+      back: 'to forget',
+      example: '"I always <em>forget</em> my keys at home."'
+    },
+    {
+      id: 'm2_015', module: 2,
+      front: 'Como dizer "estou tentando fazer algo"?',
+      back: "I'm trying to + verb",
+      example: '"<em>I\'m trying to</em> eat healthier."'
+    },
+    {
+      id: 'm2_016', module: 2,
+      front: 'Como dizer "já fiz algo" (passado recente)?',
+      back: "I've already + past participle",
+      example: '"<em>I\'ve already</em> eaten lunch."'
+    },
+    {
+      id: 'm2_017', module: 2,
+      front: 'Como dizer "ainda não fiz algo"?',
+      back: "I haven't + past participle + yet",
+      example: '"<em>I haven\'t</em> seen that movie <em>yet</em>."'
+    },
+    {
+      id: 'm2_018', module: 2,
+      front: 'O que significa "to hang out"?',
+      back: 'Sair / ficar junto / passar o tempo com alguém',
+      example: '"We <em>hang out</em> every Friday night."'
+    },
+    {
+      id: 'm2_019', module: 2,
+      front: 'O que significa "to figure out"?',
+      back: 'Descobrir / resolver / entender',
+      example: '"I need to <em>figure out</em> how this works."'
+    },
+    {
+      id: 'm2_020', module: 2,
+      front: 'O que significa "to give up"?',
+      back: 'Desistir',
+      example: '"Never <em>give up</em> on your dreams!"'
+    },
+    {
+      id: 'm2_021', module: 2,
+      front: 'O que significa "to pick up"?',
+      back: 'Buscar alguém / pegar algo / aprender rapidamente',
+      example: '"Can you <em>pick me up</em> at the airport?"'
+    },
+    {
+      id: 'm2_022', module: 2,
+      front: 'O que significa "to look forward to"?',
+      back: 'Aguardar ansiosamente / estar animado para',
+      example: '"I\'m <em>looking forward to</em> the holidays."'
+    },
+    {
+      id: 'm2_023', module: 2,
+      front: 'Como se diz "depende"?',
+      back: 'It depends (on…)',
+      example: '"Are you coming?" — "<em>It depends on</em> the weather."'
+    },
+    {
+      id: 'm2_024', module: 2,
+      front: 'Como dizer "vou pensar nisso"?',
+      back: "I'll think about it. / Let me think about it.",
+      example: '"Should we go?" — "<em>Let me think about it.</em>"'
+    },
+    {
+      id: 'm2_025', module: 2,
+      front: 'Como dizer "acabei de fazer algo"?',
+      back: 'I just + simple past',
+      example: '"<em>I just</em> got home."'
+    },
+
+    // ═══════════════════════════════════════════════════════
+    // MODULE 3 – Small Talk, Opinions & Social Phrases
+    // ═══════════════════════════════════════════════════════
+    {
+      id: 'm3_001', module: 3,
+      front: 'Como perguntar sobre os planos do fim de semana?',
+      back: 'Any plans for the weekend?',
+      example: '"<em>Any plans for the weekend?</em>" — "Yeah, going to the beach!"'
+    },
+    {
+      id: 'm3_002', module: 3,
+      front: 'O que significa "to be into something"?',
+      back: 'Gostar muito de / Ser fã de',
+      example: '"She\'s really <em>into</em> photography."'
+    },
+    {
+      id: 'm3_003', module: 3,
+      front: 'Como concordar de forma entusiasmada?',
+      back: 'Totally! / Absolutely! / Definitely! / For sure!',
+      example: '"Pizza for dinner?" — "<em>Absolutely!</em>"'
+    },
+    {
+      id: 'm3_004', module: 3,
+      front: 'O que significa "catch up" entre amigos?',
+      back: 'Colocar o papo em dia / se atualizar com alguém',
+      example: '"We should <em>catch up</em> over coffee!"'
+    },
+    {
+      id: 'm3_005', module: 3,
+      front: 'Como dizer "que coincidência!"?',
+      back: 'What a coincidence! / Small world!',
+      example: '"You know him too? <em>Small world!</em>"'
+    },
+    {
+      id: 'm3_006', module: 3,
+      front: 'Como dar uma opinião de forma suave?',
+      back: 'I think… / I feel like… / In my opinion…',
+      example: '"<em>I think</em> we should leave earlier."'
+    },
+    {
+      id: 'm3_007', module: 3,
+      front: 'Como discordar educadamente?',
+      back: "I see your point, but… / I'm not sure about that…",
+      example: '"<em>I see your point, but</em> I disagree."'
+    },
+    {
+      id: 'm3_008', module: 3,
+      front: 'Como dizer "não tenho certeza"?',
+      back: "I'm not sure. / I'm not 100% sure. / Hard to say.",
+      example: '"Is he coming?" — "<em>I\'m not sure.</em>"'
+    },
+    {
+      id: 'm3_009', module: 3,
+      front: 'O que significa "That makes sense"?',
+      back: 'Faz sentido / Entendi',
+      example: '"We need to arrive early because of traffic." — "<em>That makes sense.</em>"'
+    },
+    {
+      id: 'm3_010', module: 3,
+      front: 'Como mudar de assunto numa conversa?',
+      back: 'By the way… / Anyway… / Speaking of which…',
+      example: '"<em>By the way</em>, did you see the game last night?"'
+    },
+    {
+      id: 'm3_011', module: 3,
+      front: 'O que significa "Sounds good"?',
+      back: 'Parece bem / Tá ótimo',
+      example: '"Let\'s meet at 7." — "<em>Sounds good!</em>"'
+    },
+    {
+      id: 'm3_012', module: 3,
+      front: 'Como dizer "que saudade de você"?',
+      back: 'I missed you! / I\'ve been missing you.',
+      example: '"<em>I missed you</em> so much!"'
+    },
+    {
+      id: 'm3_013', module: 3,
+      front: 'Como perguntar a opinião de alguém?',
+      back: 'What do you think? / What\'s your take on it?',
+      example: '"<em>What do you think</em> about the new plan?"'
+    },
+    {
+      id: 'm3_014', module: 3,
+      front: 'Como dizer que algo foi incrível?',
+      back: "It was amazing! / It was awesome! / I loved it!",
+      example: '"How was the concert?" — "<em>It was amazing!</em>"'
+    },
+    {
+      id: 'm3_015', module: 3,
+      front: 'Como dizer que algo não foi tão bom?',
+      back: "It was okay. / It was a bit disappointing. / Not my thing.",
+      example: '"How was the movie?" — "<em>It was a bit disappointing.</em>"'
+    },
+    {
+      id: 'm3_016', module: 3,
+      front: 'O que significa "I\'m into it"?',
+      back: 'Estou curtindo / Tô gostando',
+      example: '"What do you think of jazz?" — "<em>I\'m into it</em> actually!"'
+    },
+    {
+      id: 'm3_017', module: 3,
+      front: 'Como sugerir algo para fazer juntos?',
+      back: "How about…? / Why don't we…? / What if we…?",
+      example: '"<em>How about</em> going for a walk?"'
+    },
+    {
+      id: 'm3_018', module: 3,
+      front: 'Como aceitar um convite?',
+      back: "I'd love to! / Count me in! / Sounds like fun!",
+      example: '"Wanna come to the party?" — "<em>Count me in!</em>"'
+    },
+    {
+      id: 'm3_019', module: 3,
+      front: 'Como recusar um convite educadamente?',
+      back: "I'd love to, but… / I can't make it. / Maybe next time.",
+      example: '"<em>I\'d love to, but</em> I already have plans."'
+    },
+    {
+      id: 'm3_020', module: 3,
+      front: 'O que significa "No worries"?',
+      back: 'Sem problema / Relaxa / Não tem nada não',
+      example: '"Sorry I\'m late!" — "<em>No worries!</em>"'
+    },
+    {
+      id: 'm3_021', module: 3,
+      front: 'Como fazer um elogio sincero?',
+      back: "I really like… / That's impressive! / You're so good at this!",
+      example: '"<em>You\'re so good at</em> explaining things!"'
+    },
+    {
+      id: 'm3_022', module: 3,
+      front: 'Como responder a um elogio?',
+      back: "Thank you! / That's so kind of you! / Aw, thanks!",
+      example: '"Your English is great!" — "<em>That\'s so kind of you!</em>"'
+    },
+    {
+      id: 'm3_023', module: 3,
+      front: 'O que significa "To be honest"?',
+      back: 'Sendo honesto / Pra falar a verdade',
+      example: '"<em>To be honest</em>, I prefer the first option."'
+    },
+    {
+      id: 'm3_024', module: 3,
+      front: 'Como pedir para alguém se repetir mais devagar?',
+      back: 'Could you slow down a bit? / Can you say that again slowly?',
+      example: '"<em>Could you slow down a bit?</em> My English isn\'t perfect yet."'
+    },
+    {
+      id: 'm3_025', module: 3,
+      front: 'O que significa "Keep in touch"?',
+      back: 'Manter contato',
+      example: '"It was great seeing you! <em>Keep in touch!</em>"'
+    },
+
+    // ═══════════════════════════════════════════════════════
+    // MODULE 4 – Work, Meetings & Professional English
+    // ═══════════════════════════════════════════════════════
+    {
+      id: 'm4_001', module: 4,
+      front: 'Como se diz "prazo" em inglês?',
+      back: 'deadline',
+      example: '"The <em>deadline</em> for this is Friday at 5pm."'
+    },
+    {
+      id: 'm4_002', module: 4,
+      front: 'O que significa "follow up" no trabalho?',
+      back: 'Dar retorno / acompanhar uma tarefa',
+      example: '"I\'ll <em>follow up</em> with the team tomorrow."'
+    },
+    {
+      id: 'm4_003', module: 4,
+      front: 'Como se diz "reunião"?',
+      back: 'meeting',
+      example: '"We have a <em>meeting</em> with the client at 3pm."'
+    },
+    {
+      id: 'm4_004', module: 4,
+      front: 'O que significa "brainstorm"?',
+      back: 'Gerar ideias em grupo',
+      example: '"Let\'s <em>brainstorm</em> solutions for this problem."'
+    },
+    {
+      id: 'm4_005', module: 4,
+      front: 'Como dizer "dar uma atualização"?',
+      back: 'to give an update / to check in',
+      example: '"Can you <em>give me an update</em> on the project?"'
+    },
+    {
+      id: 'm4_006', module: 4,
+      front: 'O que significa "to delegate"?',
+      back: 'Delegar / distribuir tarefas',
+      example: '"A good manager knows how to <em>delegate</em>."'
+    },
+    {
+      id: 'm4_007', module: 4,
+      front: 'Como se diz "está no nosso escopo" em inglês?',
+      back: "It's within our scope. / That's in scope.",
+      example: '"<em>That\'s within our scope</em> for this sprint."'
+    },
+    {
+      id: 'm4_008', module: 4,
+      front: 'O que significa "asap"?',
+      back: 'as soon as possible = o mais rápido possível',
+      example: '"Please send me the report <em>asap</em>."'
+    },
+    {
+      id: 'm4_009', module: 4,
+      front: 'Como iniciar um e-mail formalmente?',
+      back: 'Dear [Name], / I hope this email finds you well.',
+      example: '"<em>I hope this email finds you well.</em> I\'m writing to…"'
+    },
+    {
+      id: 'm4_010', module: 4,
+      front: 'Como encerrar um e-mail profissional?',
+      back: 'Best regards, / Kind regards, / Looking forward to hearing from you.',
+      example: '"<em>Best regards,</em> Ana"'
+    },
+    {
+      id: 'm4_011', module: 4,
+      front: 'O que significa "to be on the same page"?',
+      back: 'Estar alinhado / ter o mesmo entendimento',
+      example: '"Let\'s make sure we\'re <em>on the same page</em> before the call."'
+    },
+    {
+      id: 'm4_012', module: 4,
+      front: 'O que significa "to take the lead"?',
+      back: 'Assumir a liderança / ficar responsável',
+      example: '"Who\'s going to <em>take the lead</em> on this project?"'
+    },
+    {
+      id: 'm4_013', module: 4,
+      front: 'Como pedir algo com educação no trabalho?',
+      back: 'Could you please…? / Would you mind…?',
+      example: '"<em>Could you please</em> send me the files by EOD?"'
+    },
+    {
+      id: 'm4_014', module: 4,
+      front: 'O que significa "EOD"?',
+      back: 'End of Day = fim do dia de trabalho',
+      example: '"Please have it ready by <em>EOD</em>."'
+    },
+    {
+      id: 'm4_015', module: 4,
+      front: 'Como dizer "vou cuidar disso"?',
+      back: "I'll take care of it. / I'll handle it. / Leave it to me.",
+      example: '"<em>I\'ll handle it.</em> Don\'t worry."'
+    },
+    {
+      id: 'm4_016', module: 4,
+      front: 'O que significa "to be swamped"?',
+      back: 'Estar sobrecarregado / cheio de trabalho',
+      example: '"Sorry I didn\'t reply — I\'ve been totally <em>swamped</em>."'
+    },
+    {
+      id: 'm4_017', module: 4,
+      front: 'Como dizer "precisamos conversar sobre isso"?',
+      back: "We need to talk about this. / Let's discuss this.",
+      example: '"<em>Let\'s discuss this</em> in tomorrow\'s meeting."'
+    },
+    {
+      id: 'm4_018', module: 4,
+      front: 'O que significa "KPI"?',
+      back: 'Key Performance Indicator = indicador de desempenho',
+      example: '"What are the main <em>KPIs</em> for this campaign?"'
+    },
+    {
+      id: 'm4_019', module: 4,
+      front: 'Como dizer "estou trabalhando nisso"?',
+      back: "I'm working on it. / I'm on it.",
+      example: '"Is the report done?" — "<em>I\'m on it!</em>"'
+    },
+    {
+      id: 'm4_020', module: 4,
+      front: 'O que significa "to wrap up"?',
+      back: 'Encerrar / finalizar / terminar',
+      example: '"Let\'s <em>wrap up</em> the meeting. It\'s getting late."'
+    },
+    {
+      id: 'm4_021', module: 4,
+      front: 'Como dizer "isso está fora do escopo"?',
+      back: "That's out of scope. / That's beyond our scope.",
+      example: '"Adding a new feature now is <em>out of scope</em>."'
+    },
+    {
+      id: 'm4_022', module: 4,
+      front: 'O que significa "stakeholder"?',
+      back: 'Parte interessada / pessoa com interesse no projeto',
+      example: '"We need to align with all <em>stakeholders</em> first."'
+    },
+    {
+      id: 'm4_023', module: 4,
+      front: 'Como dizer "dar o próximo passo"?',
+      back: 'next steps / to move forward',
+      example: '"What are the <em>next steps</em> after this meeting?"'
+    },
+    {
+      id: 'm4_024', module: 4,
+      front: 'O que significa "to proofread"?',
+      back: 'Revisar um texto / checar erros',
+      example: '"Can you <em>proofread</em> my email before I send it?"'
+    },
+    {
+      id: 'm4_025', module: 4,
+      front: 'Como dizer "vamos agendar uma reunião"?',
+      back: "Let's schedule a meeting. / Let's set up a call.",
+      example: '"<em>Let\'s set up a call</em> for next Tuesday."'
+    },
+  ];
+
+  /** Return a full card object with scheduler defaults */
+  function buildCard(raw) {
+    return {
+      ...raw,
+      ease:           2.5,
+      interval:       0,
+      nextReviewDate: new Date().toISOString().split('T')[0],
+    };
+  }
+
+  function getAll() {
+    return INITIAL_CARDS.map(buildCard);
+  }
+
+  return { getAll };
+})();
+
+
+/* ─── 2. SCHEDULER ─────────────────────────────────────────────── */
+const Scheduler = (() => {
+
+  const RATINGS = {
+    wrong:  { interval: 0,    easeDelta: -0.2 },
+    hard:   { interval: 1,    easeDelta: -0.15 },
+    medium: { interval: 3,    easeDelta:  0 },
+    easy:   { interval: null, easeDelta: +0.15 },  // interval computed below
+  };
+
+  function addDays(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split('T')[0];
+  }
+
+  /**
+   * Update a card's scheduler fields based on the user's rating.
+   * Mutates and returns the card.
+   */
+  function processRating(card, rating) {
+    const rule = RATINGS[rating];
+    const newEase = Math.max(1.3, Math.min(4.0, card.ease + rule.easeDelta));
+
+    let newInterval;
+    if (rating === 'wrong') {
+      newInterval = 0;
+    } else if (rating === 'easy') {
+      // Random between 7–14 days, scaled by ease
+      const base = 7 + Math.floor(Math.random() * 8);
+      newInterval = Math.round(base * (newEase / 2.5));
+    } else {
+      newInterval = rule.interval;
+    }
+
+    card.ease           = parseFloat(newEase.toFixed(2));
+    card.interval       = newInterval;
+    card.nextReviewDate = addDays(newInterval);
+
+    return card;
+  }
+
+  return { processRating };
+})();
+
+
+/* ─── 3. STORAGE ────────────────────────────────────────────────── */
+const Storage = (() => {
+  const KEYS = {
+    cards:         'hp_cards_v2',   // bumped: 100-card expansion
+    currentModule: 'hp_currentModule_v2',
+  };
+
+  function save(cards) {
+    localStorage.setItem(KEYS.cards, JSON.stringify(cards));
+  }
+
+  function load() {
+    const raw = localStorage.getItem(KEYS.cards);
+    return raw ? JSON.parse(raw) : null;
+  }
+
+  function saveModule(mod) {
+    localStorage.setItem(KEYS.currentModule, String(mod));
+  }
+
+  function loadModule() {
+    const raw = localStorage.getItem(KEYS.currentModule);
+    return raw ? parseInt(raw, 10) : 1;
+  }
+
+  function clear() {
+    localStorage.removeItem(KEYS.cards);
+    localStorage.removeItem(KEYS.currentModule);
+  }
+
+  return { save, load, saveModule, loadModule, clear };
+})();
+
+
+/* ─── 4. DECK ───────────────────────────────────────────────────── */
+const Deck = (() => {
+
+  /**
+   * Build today's deck:
+   *   1. New cards from currentModule not yet studied (nextReviewDate = today, interval = 0)
+   *   2. Due cards (nextReviewDate <= today) from any module <= currentModule
+   *
+   * Returns an array of card IDs.
+   */
+  function buildDailyDeck(allCards, currentModule) {
+    const today = new Date().toISOString().split('T')[0];
+
+    const dueCards = allCards.filter(c => {
+      const inReachableModule = c.module <= currentModule;
+      const isDue = c.nextReviewDate <= today;
+      return inReachableModule && isDue;
+    });
+
+    // Prioritize new cards (interval === 0) first, then reviews
+    const newCards    = dueCards.filter(c => c.interval === 0);
+    const reviewCards = dueCards.filter(c => c.interval >  0);
+
+    // Shuffle each group
+    shuffle(newCards);
+    shuffle(reviewCards);
+
+    return [...newCards, ...reviewCards].map(c => c.id);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+
+  return { buildDailyDeck };
+})();
+
+
+/* ─── 5. UI ─────────────────────────────────────────────────────── */
+const UI = (() => {
+
+  const els = {
+    moduleBadge:   document.getElementById('moduleBadge'),
+    progressLabel: document.getElementById('progressLabel'),
+    progressCount: document.getElementById('progressCount'),
+    progressFill:  document.getElementById('progressFill'),
+    studyArea:     document.getElementById('studyArea'),
+    cardWrapper:   document.getElementById('cardWrapper'),
+    cardModuleTag: document.getElementById('cardModuleTag'),
+    cardFrontText: document.getElementById('cardFrontText'),
+    cardAnswer:    document.getElementById('cardAnswer'),
+    cardExample:   document.getElementById('cardExample'),
+    btnReveal:     document.getElementById('btnReveal'),
+    ratingGrid:    document.getElementById('ratingGrid'),
+    doneScreen:    document.getElementById('doneScreen'),
+    doneStats:     document.getElementById('doneStats'),
+    emptyScreen:   document.getElementById('emptyScreen'),
+  };
+
+  function updateModuleBadge(mod) {
+    els.moduleBadge.textContent = `Módulo ${mod}`;
+  }
+
+  function updateProgress(done, total) {
+    els.progressCount.textContent = `${done} / ${total}`;
+    const pct = total > 0 ? (done / total) * 100 : 0;
+    els.progressFill.style.width = `${pct}%`;
+    els.progressLabel.textContent = done === 0 ? 'Cards de hoje' : 'Progresso';
+  }
+
+  function renderCard(card) {
+    els.studyArea.style.display  = 'flex';
+    els.doneScreen.classList.remove('visible');
+    els.emptyScreen.classList.remove('visible');
+
+    // Reset flip state
+    els.cardWrapper.classList.remove('flipped');
+    els.btnReveal.classList.remove('hidden');
+    els.ratingGrid.classList.add('hidden');
+
+    // Populate
+    els.cardModuleTag.textContent = `Módulo ${card.module}`;
+    els.cardFrontText.textContent  = card.front;
+    els.cardAnswer.textContent     = card.back;
+    // Highlight the word in the example if possible
+    els.cardExample.innerHTML      = card.example;
+  }
+
+  function flipCard() {
+    els.cardWrapper.classList.add('flipped');
+    els.btnReveal.classList.add('hidden');
+    els.ratingGrid.classList.remove('hidden');
+  }
+
+  function showDoneScreen(stats) {
+    els.studyArea.style.display  = 'none';
+    els.doneScreen.classList.add('visible');
+    els.emptyScreen.classList.remove('visible');
+    els.doneStats.innerHTML = `
+      <div class="stat-chip">
+        <span class="stat-emoji">✅</span>
+        <span class="stat-value">${stats.done}</span>
+        <span class="stat-label">Revisados</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-emoji">❌</span>
+        <span class="stat-value">${stats.wrong}</span>
+        <span class="stat-label">Erros</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-emoji">😄</span>
+        <span class="stat-value">${stats.easy}</span>
+        <span class="stat-label">Fáceis</span>
+      </div>
+    `;
+  }
+
+  function showEmptyScreen() {
+    els.studyArea.style.display  = 'none';
+    els.doneScreen.classList.remove('visible');
+    els.emptyScreen.classList.add('visible');
+  }
+
+  return {
+    updateModuleBadge,
+    updateProgress,
+    renderCard,
+    flipCard,
+    showDoneScreen,
+    showEmptyScreen,
+  };
+})();
+
+
+/* ─── 6. APP ─────────────────────────────────────────────────────── */
+const App = (() => {
+
+  /* State */
+  let allCards      = [];
+  let currentModule = 1;
+  let dailyDeck     = [];   // array of card IDs in order
+  let deckIndex     = 0;    // pointer to current card in deck
+  let sessionStats  = { done: 0, wrong: 0, easy: 0 };
+
+  /* ── Init ── */
+  function init() {
+    // Load or seed cards
+    const stored = Storage.load();
+    allCards = stored ?? CardData.getAll();
+    if (!stored) Storage.save(allCards);
+
+    currentModule = Storage.loadModule();
+
+    buildSession();
+  }
+
+  function buildSession() {
+    dailyDeck   = Deck.buildDailyDeck(allCards, currentModule);
+    deckIndex   = 0;
+    sessionStats = { done: 0, wrong: 0, easy: 0 };
+
+    UI.updateModuleBadge(currentModule);
+    UI.updateProgress(0, dailyDeck.length);
+
+    if (dailyDeck.length === 0) {
+      UI.showEmptyScreen();
+      return;
+    }
+
+    showCurrentCard();
+  }
+
+  /* ── Helpers ── */
+  function getCard(id) {
+    return allCards.find(c => c.id === id);
+  }
+
+  function showCurrentCard() {
+    if (deckIndex >= dailyDeck.length) {
+      finishSession();
+      return;
+    }
+    const card = getCard(dailyDeck[deckIndex]);
+    UI.renderCard(card);
+    UI.updateProgress(deckIndex, dailyDeck.length);
+  }
+
+  function finishSession() {
+    UI.updateProgress(dailyDeck.length, dailyDeck.length);
+    UI.showDoneScreen(sessionStats);
+  }
+
+  /* ── Public actions (called from inline handlers) ── */
+  function revealCard() {
+    UI.flipCard();
+  }
+
+  function rate(rating) {
+    const id   = dailyDeck[deckIndex];
+    const card = getCard(id);
+
+    Scheduler.processRating(card, rating);
+
+    // If wrong: push card back into deck to review again this session
+    if (rating === 'wrong') {
+      const insertAt = Math.min(deckIndex + 3, dailyDeck.length);
+      dailyDeck.splice(insertAt, 0, id);
+    }
+
+    // Track stats
+    sessionStats.done++;
+    if (rating === 'wrong') sessionStats.wrong++;
+    if (rating === 'easy')  sessionStats.easy++;
+
+    // Persist
+    Storage.save(allCards);
+
+    deckIndex++;
+    showCurrentCard();
+  }
+
+  function restart() {
+    buildSession();
+  }
+
+  // expose for dev tools: App.debugAdvanceModule()
+  function debugAdvanceModule() {
+    currentModule = Math.min(currentModule + 1, 4);
+    Storage.saveModule(currentModule);
+    buildSession();
+    console.log(`Module advanced to ${currentModule}`);
+  }
+
+  return { init, revealCard, rate, restart, debugAdvanceModule };
+})();
+
+
+/* ─── CARD FLIP ON CLICK ─────────────────────────────────────────── */
+document.getElementById('cardWrapper').addEventListener('click', () => {
+  const isFlipped = document.getElementById('cardWrapper').classList.contains('flipped');
+  if (!isFlipped) App.revealCard();
+});
+
+/* ─── BOOT ─────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
